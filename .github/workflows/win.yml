@@ -105,17 +105,19 @@ jobs:
 
     - name: Prepare C++ Labelled Tutorial
       if: matrix.build_type == 'Release'
+      shell: pwsh
       run: cmake -E copy_directory "$env:GITHUB_WORKSPACE/tutorials/tutorial_labelled" "${{ runner.workspace }}/tutorial_labelled"
 
     - name: Check C++ Labelled Tutorial
       if: matrix.build_type == 'Release'
+      shell: pwsh
       working-directory: ${{ runner.workspace }}/tutorial_labelled
       run: |
-        cmake -S . -B build -DCMAKE_PREFIX_PATH=${{ runner.workspace }}/install -DCMAKE_CXX_COMPILER=${{ matrix.config.cxx }} -DCMAKE_CXX_COMPILER_LAUNCHER="$SCCACHE_LAUNCHER" -G Ninja
-        cmake --build build --parallel $NPROC
-        export LD_LIBRARY_PATH=${{ runner.workspace }}/install/lib:${LD_LIBRARY_PATH:-}
-        export DYLD_LIBRARY_PATH=${{ runner.workspace }}/install/lib:${DYLD_LIBRARY_PATH:-}
-        ./build/tutorial_labelled
+        cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH="${{ runner.workspace }}/install" -DCMAKE_C_COMPILER_LAUNCHER="$env:SCCACHE_LAUNCHER" -DCMAKE_CXX_COMPILER_LAUNCHER="$env:SCCACHE_LAUNCHER"
+        cmake --build build --parallel
+        $env:PATH = "${{ runner.workspace }}\install\bin;$env:PATH"
+        & ".\build\tutorial_labelled.exe"
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
     - name: Check Python Drawing Tutorial
       if: matrix.build_type == 'Release'
