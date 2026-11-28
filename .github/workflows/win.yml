@@ -105,7 +105,7 @@ jobs:
 
     - name: Prepare C++ Labelled Tutorial
       if: matrix.build_type == 'Release'
-      run: cmake -E copy_directory $GITHUB_WORKSPACE/tutorials/tutorial_labelled ${{ runner.workspace }}/tutorial_labelled
+      run: cmake -E copy_directory "$env:GITHUB_WORKSPACE/tutorials/tutorial_labelled" "${{ runner.workspace }}/tutorial_labelled"
 
     - name: Check C++ Labelled Tutorial
       if: matrix.build_type == 'Release'
