@@ -10,6 +10,12 @@ target_include_directories(pyariadne-drawing-submodule-obj PRIVATE
     $<TARGET_PROPERTY:pyariadne-labelled,INTERFACE_INCLUDE_DIRECTORIES>
 )
 target_link_libraries(pyariadne-drawing-submodule-obj PRIVATE
+    pyariadne-python-common
+    pybind11::module
+    drawing
+    pyariadne-set
+    pyariadne-rendering
+    pyariadne-labelled
 )
 set_target_properties(pyariadne-drawing-submodule-obj PROPERTIES POSITION_INDEPENDENT_CODE ON)
 
@@ -24,6 +30,9 @@ target_include_directories(pyariadne-drawing INTERFACE
     $<TARGET_PROPERTY:pyariadne-labelled,INTERFACE_INCLUDE_DIRECTORIES>
 )
 target_link_libraries(pyariadne-drawing INTERFACE
+    pyariadne-set
+    pyariadne-rendering
+    pyariadne-labelled
 )
 
 ariadne_add_python_module(NAME drawing
