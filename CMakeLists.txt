@@ -21,12 +21,18 @@ endif()
 
 
 require_same_dependency_commit(Build CHAINS
-    "build" "set|build" "rendering|build" "threading|build")
+    "build" "set|build" "rendering|build" "threading|build" "labelled|build" "expression-set|build")
+require_same_dependency_commit(Set CHAINS
+    "set" "expression-set|set")
+require_same_dependency_commit(Symbolic CHAINS
+    "labelled|symbolic" "expression-set|symbolic")
+require_same_dependency_commit(Function CHAINS
+    "labelled|function" "labelled|symbolic|function" "expression-set|symbolic|function")
 require_same_dependency_commit(Utility CHAINS
-    "rendering|utility" "set|linear-programming|logging|utility")
+    "rendering|utility" "set|linear-programming|logging|utility" "labelled|utility")
 require_same_dependency_commit(Logging CHAINS
     "set|linear-programming|logging" "threading|logging"
-    "rendering|benchmarking|logging")
+    "rendering|benchmarking|logging" "labelled|logging")
 require_same_dependency_commit(PythonCommon CHAINS
     "rendering|python-common" "set|linear-programming|algebra|interval|numeric|foundation|python-common")
 

@@ -13,3 +13,9 @@
 [submodule "thr"]
 	path = ss/thr
 	url = https://github.com/ariadne-cps/threading
+[submodule "lab"]
+	path = ss/lab
+	url = https://github.com/ariadne-cps/labelled
+[submodule "exp"]
+	path = ss/exp
+	url = https://github.com/ariadne-cps/expression-set

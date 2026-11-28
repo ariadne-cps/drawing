@@ -34,13 +34,19 @@
 #include "drawing/drawer_manager.hpp"
 #include "drawing/drawing_command_line_interface.hpp"
 #include "drawing/geometry_draw.hpp"
+#include "drawing/labelled_curve.hpp"
+#include "drawing/labelled_figure.hpp"
+#include "drawing/labelled_graphics_interface.hpp"
+#include "drawing/labelled_point.hpp"
+#include "drawing/labelled_set.hpp"
+#include "drawing/labelled_tensor_drawing.hpp"
 #include "drawing/list_set_draw.hpp"
 #include "drawing/null_drawer.hpp"
 #include "drawing/point_draw.hpp"
 #include "rendering/figure.hpp"
 #include "rendering/rendering_manager.hpp"
 
-#include "ariadne-set.hpp"
 #include "ariadne-rendering.hpp"
+#include "ariadne-set.hpp"
 
 #endif

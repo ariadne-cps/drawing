@@ -1,1 +1,2 @@
 add_subdirectory(tutorial_drawing)
+add_subdirectory(tutorial_labelled)
