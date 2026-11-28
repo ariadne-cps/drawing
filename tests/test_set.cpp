@@ -34,7 +34,6 @@
 #include "symbolic/space.hpp"
 
 #include "ariadne-testing.hpp"
-#include "expression-set/expression_set.hpp"
 
 using namespace Ariadne;
 
