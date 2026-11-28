@@ -45,7 +45,7 @@
 #include "symbolic/space.hpp"
 #include "symbolic/variable.hpp"
 
-#include "expression-set/expression_set.hpp"
+#include "symbolic/variable_domains.hpp"
 
 namespace Ariadne {
 
