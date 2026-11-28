@@ -7,6 +7,9 @@ add_library(DRAWING_SRC OBJECT
     drawing_command_line_interface.cpp
     figure_draw.cpp
     function_set_draw.cpp
+    labelled_curve.cpp
+    labelled_figure.cpp
+    labelled_point.cpp
 )
 
 target_include_directories(DRAWING_SRC PRIVATE

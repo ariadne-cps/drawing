@@ -11,6 +11,9 @@ set(UNIT_TESTS
     test_constraint_set_draw
     test_constrained_image_set_draw
     test_affine_set_draw
+    test_figure
+    test_point_curve
+    test_set
 )
 foreach(TEST ${UNIT_TESTS})
     add_executable(${TEST} ${TEST}.cpp)

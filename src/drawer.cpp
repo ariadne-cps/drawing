@@ -56,7 +56,6 @@ Void AffineDrawer::draw(CanvasInterface& cnvs, const Projection2d& proj, const V
     affine_draw(cnvs, proj, set, this->_splittings);
 }
 
-
 Void box_draw(CanvasInterface& cnvs, const Projection2d& proj, const ValidatedConstrainedImageSet& set) {
     Ariadne::draw(cnvs, proj, cast_exact_box(apply(set.function(), set.domain())));
 }

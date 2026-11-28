@@ -103,6 +103,20 @@ jobs:
         if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
 
+    - name: Prepare C++ Labelled Tutorial
+      if: matrix.build_type == 'Release'
+      run: cmake -E copy_directory $GITHUB_WORKSPACE/tutorials/tutorial_labelled ${{ runner.workspace }}/tutorial_labelled
+
+    - name: Check C++ Labelled Tutorial
+      if: matrix.build_type == 'Release'
+      working-directory: ${{ runner.workspace }}/tutorial_labelled
+      run: |
+        cmake -S . -B build -DCMAKE_PREFIX_PATH=${{ runner.workspace }}/install -DCMAKE_CXX_COMPILER=${{ matrix.config.cxx }} -DCMAKE_CXX_COMPILER_LAUNCHER="$SCCACHE_LAUNCHER" -G Ninja
+        cmake --build build --parallel $NPROC
+        export LD_LIBRARY_PATH=${{ runner.workspace }}/install/lib:${LD_LIBRARY_PATH:-}
+        export DYLD_LIBRARY_PATH=${{ runner.workspace }}/install/lib:${DYLD_LIBRARY_PATH:-}
+        ./build/tutorial_labelled
+
     - name: Check Python Drawing Tutorial
       if: matrix.build_type == 'Release'
       shell: pwsh
@@ -112,6 +126,7 @@ jobs:
         $env:PATH = "${{ runner.workspace }}\install\bin;$env:PATH"
         python -c "import pyariadne_drawing; print(pyariadne_drawing.__file__)"
         python tutorial_drawing.py
+        python tutorial_labelled.py
 
 
     - name: Verify Uninstallation

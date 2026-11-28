@@ -26,7 +26,6 @@
  *  @brief Test constrained image set draw behavior.
  */
 
-
 #include "drawing/box_draw.hpp"
 #include "drawing/drawer.hpp"
 #include "drawing/drawer_manager.hpp"

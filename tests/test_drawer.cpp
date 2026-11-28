@@ -58,7 +58,6 @@ class TestDrawer : public Ariadne::Testing::ContextFixture {
         std::ostringstream affine_stream;
         affine_drawer._write(affine_stream);
         ARIADNE_TESTING_EXPECT_EQUAL(affine_stream.str(), "AffineDrawer(splittings=1)");
-
     }
 
     void test_drawer() {

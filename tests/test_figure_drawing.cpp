@@ -151,8 +151,6 @@ class TestFigureDrawing : public Ariadne::Testing::ContextFixture {
         g.set_line_colour(0, 0, 0);
         g.write("test_rendering-curve");
         g.clear();
-
-
     }
 
     void test_default_drawer() {
