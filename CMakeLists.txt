@@ -28,7 +28,7 @@ require_same_dependency_commit(Function CHAINS
 require_same_dependency_commit(Utility CHAINS
     "rendering|utility" "set|linear-programming|logging|utility" "labelled|utility")
 require_same_dependency_commit(Logging CHAINS
-    "set|linear-programming|logging" "threading|logging" "labelled|logging")
+    "set|linear-programming|logging" "threading|logging")
 require_same_dependency_commit(PythonCommon CHAINS
     "rendering|python-common"
     "set|linear-programming|algebra|interval|numeric|foundation|python-common")
