@@ -48,7 +48,7 @@ class BoxDrawer : public DrawerInterface {
     Void draw(CanvasInterface& cnvs, const Projection2d& proj, const ValidatedConstrainedImageSet& set,
               const std::vector<CertifiedSupportHalfplane2d>& cuts) const override;
     /** @brief Perform the requested drawing operation. */
-    OutputStream& _write(OutputStream& os) const;
+    OutputStream& _write(OutputStream& os) const override;
 };
 
 //! \brief Draw an affine over-approximation to the set.
@@ -63,7 +63,7 @@ class AffineDrawer : public DrawerInterface {
     Void draw(CanvasInterface& cnvs, const Projection2d& proj, const ValidatedConstrainedImageSet& set,
               const std::vector<CertifiedSupportHalfplane2d>& cuts) const override;
     /** @brief Perform the requested drawing operation. */
-    OutputStream& _write(OutputStream& os) const;
+    OutputStream& _write(OutputStream& os) const override;
 };
 
 } // namespace Ariadne
