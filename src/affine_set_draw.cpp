@@ -38,6 +38,16 @@
 
 namespace Ariadne {
 
+namespace {
+List<Point2d> projected_boundary(const Polytope& polygon) {
+    List<Point2d> boundary;
+    for (const auto& vertex: polygon.vertices()) {
+        boundary.push_back(Point2d(vertex[0].get_d(), vertex[1].get_d()));
+    }
+    return boundary;
+}
+} // namespace
+
 Void draw(CanvasInterface& canvas, const Projection2d& projection, const ValidatedAffineConstrainedImageSet& set) {
     Ariadne::draw(canvas, projection, set, {});
 }
@@ -66,7 +76,11 @@ Void draw(CanvasInterface& canvas, const Projection2d& projection, const Validat
     const Polytope enclosure = outer_project2d(
         set, projection.x_coordinate(), projection.y_coordinate());
     LOGGING_PRINTLN("projection_vertices=" << enclosure.number_of_vertices());
-    draw_projected_polygon(canvas, cuts.empty() ? enclosure : clip_projected_polygon(enclosure, cuts));
+    const auto boundary = projected_boundary(cuts.empty() ? enclosure : clip_projected_polygon(enclosure, cuts));
+    if (boundary.empty())
+        return;
+    LOGGING_PRINTLN("boundary=" << boundary);
+    canvas.fill_boundary(boundary);
 }
 
 Polytope clip_projected_polygon(const Polytope& polygon, const std::vector<CertifiedSupportHalfplane2d>& cuts) {
@@ -111,13 +125,8 @@ Polytope clip_projected_polygon(const Polytope& polygon, const std::vector<Certi
 }
 
 Void draw_projected_polygon(CanvasInterface& canvas, const Polytope& enclosure) {
-    if (enclosure.empty())
-        return;
-    List<Point2d> boundary;
-    for (const auto& vertex: enclosure.vertices()) {
-        boundary.push_back(Point2d(vertex[0].get_d(), vertex[1].get_d()));
-    }
-    canvas.fill_boundary(boundary);
+    if (!enclosure.empty())
+        canvas.fill_boundary(projected_boundary(enclosure));
 }
 
 } // namespace Ariadne
