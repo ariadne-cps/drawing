@@ -26,6 +26,9 @@
  *  @brief Implement affine set draw.
  */
 
+#include <cmath>
+#include <stdexcept>
+
 #include "drawing/geometry_draw.hpp"
 #include "function/function.hpp"
 #include "logging/logging.hpp"
@@ -36,6 +39,11 @@
 namespace Ariadne {
 
 Void draw(CanvasInterface& canvas, const Projection2d& projection, const ValidatedAffineConstrainedImageSet& set) {
+    Ariadne::draw(canvas, projection, set, {});
+}
+
+Void draw(CanvasInterface& canvas, const Projection2d& projection, const ValidatedAffineConstrainedImageSet& set,
+          const std::vector<CertifiedSupportHalfplane2d>& cuts) {
     LOGGING_SCOPE_CREATE;
     LOGGING_PRINTLN("set=" << set);
     LOGGING_PRINTLN("projection=" << projection);
@@ -58,14 +66,57 @@ Void draw(CanvasInterface& canvas, const Projection2d& projection, const Validat
     const Polytope enclosure = outer_project2d(
         set, projection.x_coordinate(), projection.y_coordinate());
     LOGGING_PRINTLN("projection_vertices=" << enclosure.number_of_vertices());
+    draw_projected_polygon(canvas, cuts.empty() ? enclosure : clip_projected_polygon(enclosure, cuts));
+}
+
+Polytope clip_projected_polygon(const Polytope& polygon, const std::vector<CertifiedSupportHalfplane2d>& cuts) {
+    if (polygon.dimension() != 2u)
+        throw std::invalid_argument("Projected polygon must have dimension two");
+    Polytope result = polygon;
+    result.reduce2d();
+    const auto exact = [](double value) -> Rational {
+        if (!std::isfinite(value))
+            throw std::invalid_argument("Projected support bounds must be finite");
+        return Rational(ExactDouble(value));
+    };
+    const Rational zero(0);
+    for (const auto& cut: cuts) {
+        if (result.empty())
+            break;
+        const Rational a = exact(cut.nx), b = exact(cut.ny), c = exact(cut.upper);
+        const auto distance = [&](const RationalPoint& point) { return a * point[0] + b * point[1] - c; };
+        Polytope next(2u);
+        auto previous = result.vertices().back();
+        Rational previous_distance = distance(previous);
+        for (const auto& current: result.vertices()) {
+            const Rational current_distance = distance(current);
+            const bool was_inside = previous_distance <= zero;
+            const bool is_inside = current_distance <= zero;
+            if (was_inside != is_inside) {
+                const Rational t = previous_distance / (previous_distance - current_distance);
+                Vector<Rational> point(2u, zero);
+                for (SizeType i = 0u; i != 2u; ++i)
+                    point[i] = previous[i] + t * (current[i] - previous[i]);
+                next.new_vertex(RationalPoint(point));
+            }
+            if (is_inside)
+                next.new_vertex(current);
+            previous = current;
+            previous_distance = current_distance;
+        }
+        next.reduce2d();
+        result = std::move(next);
+    }
+    return result;
+}
+
+Void draw_projected_polygon(CanvasInterface& canvas, const Polytope& enclosure) {
     if (enclosure.empty())
         return;
-
     List<Point2d> boundary;
     for (const auto& vertex: enclosure.vertices()) {
         boundary.push_back(Point2d(vertex[0].get_d(), vertex[1].get_d()));
     }
-    LOGGING_PRINTLN("boundary=" << boundary);
     canvas.fill_boundary(boundary);
 }
 

@@ -43,7 +43,10 @@ namespace Ariadne {
 class BoxDrawer : public DrawerInterface {
   public:
     /** @brief Draw the object on a canvas. */
-    Void draw(CanvasInterface& cnvs, const Projection2d& proj, const ValidatedConstrainedImageSet& set) const;
+    Void draw(CanvasInterface& cnvs, const Projection2d& proj, const ValidatedConstrainedImageSet& set) const override;
+    /** @brief Refine the projected polygon with certified support bounds. */
+    Void draw(CanvasInterface& cnvs, const Projection2d& proj, const ValidatedConstrainedImageSet& set,
+              const std::vector<CertifiedSupportHalfplane2d>& cuts) const override;
     /** @brief Perform the requested drawing operation. */
     OutputStream& _write(OutputStream& os) const;
 };
@@ -55,7 +58,10 @@ class AffineDrawer : public DrawerInterface {
   public:
     AffineDrawer(Nat splittings) : _splittings(splittings) {}
     /** @brief Draw the object on a canvas. */
-    Void draw(CanvasInterface& cnvs, const Projection2d& proj, const ValidatedConstrainedImageSet& set) const;
+    Void draw(CanvasInterface& cnvs, const Projection2d& proj, const ValidatedConstrainedImageSet& set) const override;
+    /** @brief Refine the projected polygon with certified support bounds. */
+    Void draw(CanvasInterface& cnvs, const Projection2d& proj, const ValidatedConstrainedImageSet& set,
+              const std::vector<CertifiedSupportHalfplane2d>& cuts) const override;
     /** @brief Perform the requested drawing operation. */
     OutputStream& _write(OutputStream& os) const;
 };

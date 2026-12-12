@@ -30,6 +30,7 @@
 #define ARIADNE_DRAWER_INTERFACE_HPP
 
 #include <iosfwd>
+#include <vector>
 
 #include "utility/handle.hpp"
 #include "utility/writable.hpp"
@@ -44,12 +45,17 @@ struct Projection2d;
 typedef Projection2d Projection2d;
 /** @brief ValidatedConstrainedImageSet provides abstract interface for geometric drawers. */
 class ValidatedConstrainedImageSet;
+struct CertifiedSupportHalfplane2d;
 
 //! \brief A class for computing outer approximations to sets defined by functions.
 class DrawerInterface : public WritableInterface {
   public:
     /** @brief Draw the object on a canvas. */
     virtual Void draw(CanvasInterface& cnvs, const Projection2d& proj, const ValidatedConstrainedImageSet& set) const = 0;
+    /** @brief Draw with additional certified support bounds in the projection plane.
+     * Custom drawers may ignore these optional refinements. */
+    virtual Void draw(CanvasInterface& cnvs, const Projection2d& proj, const ValidatedConstrainedImageSet& set,
+                      const std::vector<CertifiedSupportHalfplane2d>&) const { this->draw(cnvs, proj, set); }
 };
 
 //! \brief A class for computing outer approximations to sets defined by functions.
@@ -60,6 +66,11 @@ class Drawer
     /** @brief Draw the object on a canvas. */
     inline Void draw(CanvasInterface& cnvs, const Projection2d& proj, const ValidatedConstrainedImageSet& set) const {
         return this->_ptr->draw(cnvs, proj, set);
+    }
+    /** @brief Draw with additional certified projected support bounds. */
+    inline Void draw(CanvasInterface& cnvs, const Projection2d& proj, const ValidatedConstrainedImageSet& set,
+                     const std::vector<CertifiedSupportHalfplane2d>& cuts) const {
+        return this->_ptr->draw(cnvs, proj, set, cuts);
     }
     friend inline OutputStream& operator<<(OutputStream& os, const Drawer& drw) {
         return drw._ptr->_write(os);

@@ -29,6 +29,7 @@
 #include <sstream>
 
 #include "drawing/drawer.hpp"
+#include "drawing/geometry_draw.hpp"
 #include "drawing/null_drawer.hpp"
 #include "logging/test_runner.hpp"
 #include "rendering/null_rendering.hpp"
@@ -60,6 +61,24 @@ class TestDrawer : public Ariadne::Testing::ContextFixture {
         ARIADNE_TESTING_EXPECT_EQUAL(affine_stream.str(), "AffineDrawer(splittings=1)");
     }
 
+    void test_certified_projection_clipping() {
+        const auto square = certified_support_polygon_2d({0.0, 1.0, 0.0, 1.0}, {});
+        const auto triangle = clip_projected_polygon(square, {{1.0, 1.0, 1.0}});
+        ARIADNE_TESTING_EXPECT_EQUAL(triangle.number_of_vertices(), 3u);
+        for (const auto& point: triangle.vertices())
+            ARIADNE_TESTING_PROVE(point[0] + point[1] <= Rational(1));
+        const auto diagonal = clip_projected_polygon(square, {{1.0, 1.0, 1.0}, {-1.0, -1.0, -1.0}});
+        ARIADNE_TESTING_EXPECT_EQUAL(diagonal.number_of_vertices(), 2u);
+        for (const auto& point: diagonal.vertices())
+            ARIADNE_TESTING_PROVE(point[0] + point[1] == Rational(1));
+        ARIADNE_TESTING_PROVE(clip_projected_polygon(square, {{1.0, 1.0, -1.0}}).empty());
+        NullCanvas canvas;
+        const ValidatedConstrainedImageSet set(ExactBoxType::unit_box(2));
+        const Projection2d projection(2, 0, 1);
+        BoxDrawer().draw(canvas, projection, set, {{1.0, 1.0, 1.0}});
+        AffineDrawer(1u).draw(canvas, projection, set, {{1.0, 1.0, 1.0}});
+    }
+
     void test_drawer() {
         NullCanvas canvas;
         NullDrawer drawer;
@@ -83,5 +102,6 @@ int main(int argc, char** argv) {
     ARIADNE_TESTING_SUITE("test_drawer");
     ARIADNE_TESTING_ADD_TEST(TestDrawer, test_drawer);
     ARIADNE_TESTING_ADD_TEST(TestDrawer, test_concrete_drawers);
+    ARIADNE_TESTING_ADD_TEST(TestDrawer, test_certified_projection_clipping);
     return Ariadne::Testing::run_logging_suite(ariadne_test_suite, argc, argv);
 }

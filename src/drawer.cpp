@@ -26,6 +26,8 @@
  *  @brief Implement drawer.
  */
 
+#include <cmath>
+
 #include "drawing/drawer.hpp"
 
 #include "drawing/box_draw.hpp"
@@ -39,7 +41,8 @@
 namespace Ariadne {
 
 Void box_draw(CanvasInterface& cnvs, const Projection2d& proj, const ValidatedConstrainedImageSet& set);
-Void affine_draw(CanvasInterface& cnvs, const Projection2d& proj, const ValidatedConstrainedImageSet& set, Nat splittings_remaining);
+Void affine_draw(CanvasInterface& cnvs, const Projection2d& proj, const ValidatedConstrainedImageSet& set, Nat splittings_remaining,
+                 const std::vector<CertifiedSupportHalfplane2d>& cuts = {});
 
 OutputStream& BoxDrawer::_write(OutputStream& os) const {
     return os << "BoxDrawer()";
@@ -56,17 +59,45 @@ Void AffineDrawer::draw(CanvasInterface& cnvs, const Projection2d& proj, const V
     affine_draw(cnvs, proj, set, this->_splittings);
 }
 
+Void BoxDrawer::draw(CanvasInterface& cnvs, const Projection2d& proj, const ValidatedConstrainedImageSet& set,
+                     const std::vector<CertifiedSupportHalfplane2d>& cuts) const {
+    if (cuts.empty()) {
+        this->draw(cnvs, proj, set);
+        return;
+    }
+    const auto box = UpperBoxType(apply(set.function(), set.domain()));
+    const auto& x = box[proj.x_coordinate()];
+    const auto& y = box[proj.y_coordinate()];
+    const std::array<double, 4> bounds{x.lower_bound().raw().get_d(), x.upper_bound().raw().get_d(),
+                                      y.lower_bound().raw().get_d(), y.upper_bound().raw().get_d()};
+    for (double bound: bounds) {
+        if (!std::isfinite(bound)) {
+            this->draw(cnvs, proj, set);
+            return;
+        }
+    }
+    if (bounds[0] > bounds[1] || bounds[2] > bounds[3])
+        return;
+    draw_projected_polygon(cnvs, certified_support_polygon_2d(bounds, cuts));
+}
+
+Void AffineDrawer::draw(CanvasInterface& cnvs, const Projection2d& proj, const ValidatedConstrainedImageSet& set,
+                        const std::vector<CertifiedSupportHalfplane2d>& cuts) const {
+    affine_draw(cnvs, proj, set, this->_splittings, cuts);
+}
+
 Void box_draw(CanvasInterface& cnvs, const Projection2d& proj, const ValidatedConstrainedImageSet& set) {
     Ariadne::draw(cnvs, proj, cast_exact_box(apply(set.function(), set.domain())));
 }
 
-Void affine_draw(CanvasInterface& cnvs, const Projection2d& proj, const ValidatedConstrainedImageSet& set, Nat splittings_remaining) {
+Void affine_draw(CanvasInterface& cnvs, const Projection2d& proj, const ValidatedConstrainedImageSet& set, Nat splittings_remaining,
+                 const std::vector<CertifiedSupportHalfplane2d>& cuts) {
     if (splittings_remaining == 0) {
-        Ariadne::draw(cnvs, proj, set.affine_over_approximation());
+        Ariadne::draw(cnvs, proj, set.affine_over_approximation(), cuts);
     } else {
         Pair<ValidatedConstrainedImageSet, ValidatedConstrainedImageSet> split = set.split();
-        affine_draw(cnvs, proj, split.first, splittings_remaining - 1u);
-        affine_draw(cnvs, proj, split.second, splittings_remaining - 1u);
+        affine_draw(cnvs, proj, split.first, splittings_remaining - 1u, cuts);
+        affine_draw(cnvs, proj, split.second, splittings_remaining - 1u, cuts);
     }
 }
 

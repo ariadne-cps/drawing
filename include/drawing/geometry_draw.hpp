@@ -35,6 +35,7 @@
 #include "set/affine_set.hpp"
 #include "set/curve.hpp"
 #include "set/function_set.hpp"
+#include "set/polytope.hpp"
 // Figure constructors from mathematical boxes need the Drawing conversion adapter.
 #include "drawing/box_draw.hpp"
 #include "rendering/figure.hpp"
@@ -49,6 +50,13 @@ Void draw(CanvasInterface&, const Projection2d&, const ConstrainedImageSet&);
 Void draw(CanvasInterface&, const Projection2d&, const ValidatedConstrainedImageSet&);
 /** @brief Draw the object on a canvas. */
 Void draw(CanvasInterface&, const Projection2d&, const ValidatedAffineConstrainedImageSet&);
+/** @brief Draw the affine outer projection intersected with certified support halfplanes. */
+Void draw(CanvasInterface&, const Projection2d&, const ValidatedAffineConstrainedImageSet&,
+          const std::vector<CertifiedSupportHalfplane2d>&);
+/** @brief Intersect a convex rational 2D polygon with certified binary64 halfplanes exactly. */
+Polytope clip_projected_polygon(const Polytope&, const std::vector<CertifiedSupportHalfplane2d>&);
+/** @brief Render a rational polygon, converting to display coordinates only here. */
+Void draw_projected_polygon(CanvasInterface&, const Polytope&);
 /** @brief Draw the object on a canvas. */
 Void draw(CanvasInterface&, const Projection2d&, const InterpolatedCurve&);
 
