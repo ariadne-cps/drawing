@@ -63,20 +63,32 @@ class TestDrawer : public Ariadne::Testing::ContextFixture {
 
     void test_certified_projection_clipping() {
         const auto square = certified_support_polygon_2d({0.0, 1.0, 0.0, 1.0}, {});
-        const auto triangle = clip_projected_polygon(square, {{1.0, 1.0, 1.0}});
+        const auto triangle = clip_projected_polygon(square, {
+                                                                 {1.0, 1.0, 1.0}
+        });
         ARIADNE_TESTING_EXPECT_EQUAL(triangle.number_of_vertices(), 3u);
         for (const auto& point: triangle.vertices())
             ARIADNE_TESTING_PROVE(point[0] + point[1] <= Rational(1));
-        const auto diagonal = clip_projected_polygon(square, {{1.0, 1.0, 1.0}, {-1.0, -1.0, -1.0}});
+        const auto diagonal = clip_projected_polygon(square, {
+                                                                 { 1.0,  1.0,  1.0},
+                                                                 {-1.0, -1.0, -1.0}
+        });
         ARIADNE_TESTING_EXPECT_EQUAL(diagonal.number_of_vertices(), 2u);
         for (const auto& point: diagonal.vertices())
             ARIADNE_TESTING_PROVE(point[0] + point[1] == Rational(1));
-        ARIADNE_TESTING_PROVE(clip_projected_polygon(square, {{1.0, 1.0, -1.0}}).empty());
+        ARIADNE_TESTING_PROVE(clip_projected_polygon(square, {
+                                                                 {1.0, 1.0, -1.0}
+        })
+                                  .empty());
         NullCanvas canvas;
         const ValidatedConstrainedImageSet set(ExactBoxType::unit_box(2));
         const Projection2d projection(2, 0, 1);
-        BoxDrawer().draw(canvas, projection, set, {{1.0, 1.0, 1.0}});
-        AffineDrawer(1u).draw(canvas, projection, set, {{1.0, 1.0, 1.0}});
+        BoxDrawer().draw(canvas, projection, set, {
+                                                      {1.0, 1.0, 1.0}
+        });
+        AffineDrawer(1u).draw(canvas, projection, set, {
+                                                           {1.0, 1.0, 1.0}
+        });
     }
 
     void test_drawer() {

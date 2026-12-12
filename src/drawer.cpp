@@ -26,9 +26,9 @@
  *  @brief Implement drawer.
  */
 
-#include <cmath>
-
 #include "drawing/drawer.hpp"
+
+#include <cmath>
 
 #include "drawing/box_draw.hpp"
 #include "drawing/geometry_draw.hpp"
@@ -69,7 +69,7 @@ Void BoxDrawer::draw(CanvasInterface& cnvs, const Projection2d& proj, const Vali
     const auto& x = box[proj.x_coordinate()];
     const auto& y = box[proj.y_coordinate()];
     const std::array<double, 4> bounds{x.lower_bound().raw().get_d(), x.upper_bound().raw().get_d(),
-                                      y.lower_bound().raw().get_d(), y.upper_bound().raw().get_d()};
+                                       y.lower_bound().raw().get_d(), y.upper_bound().raw().get_d()};
     for (double bound: bounds) {
         if (!std::isfinite(bound)) {
             this->draw(cnvs, proj, set);

@@ -32,7 +32,6 @@
 #include "drawing/labelled_graphics_interface.hpp"
 #include "labelled/labelled.hpp"
 #include "set/list_set.hpp"
-
 #include "symbolic/variable_domains.hpp"
 
 namespace Ariadne {

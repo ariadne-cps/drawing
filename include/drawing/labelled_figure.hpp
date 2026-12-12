@@ -44,7 +44,6 @@
 #include "rendering/rendering_manager.hpp"
 #include "symbolic/space.hpp"
 #include "symbolic/variable.hpp"
-
 #include "symbolic/variable_domains.hpp"
 
 namespace Ariadne {
