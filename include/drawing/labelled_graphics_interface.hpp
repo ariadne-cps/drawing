@@ -30,11 +30,20 @@
 #define ARIADNE_DRAWING_LABELLED_GRAPHICS_INTERFACE_HPP
 
 #include "rendering/rendering_interface.hpp"
+#include "symbolic/variable.hpp"
 
 namespace Ariadne {
 
-/** @brief Variables2d: interface for drawing objects in labelled coordinates. */
-struct Variables2d;
+/** @brief Variables2d: labelled figures, axes and drawing operations. */
+struct Variables2d {
+    Identifier _x, _y;
+    /** @brief Construct a Variables2d instance. */
+    Variables2d(const RealVariable& x, const RealVariable& y);
+    /** @brief Return this coordinate variable. */
+    RealVariable x() const;
+    /** @brief Return this coordinate variable. */
+    RealVariable y() const;
+};
 
 /** @brief LabelledDrawable2dInterface: interface for drawing objects in labelled coordinates. */
 class LabelledDrawable2dInterface {

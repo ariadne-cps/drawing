@@ -53,17 +53,6 @@ using ApproximateDoubleInterval = Interval<ApproximateDouble>;
 using ApproximateDoubleVariableInterval = VariableInterval<ApproximateDouble>;
 using DoubleVariableInterval = VariableInterval<Double>;
 
-/** @brief Variables2d: labelled figures, axes and drawing operations. */
-struct Variables2d {
-    Identifier _x, _y;
-    /** @brief Construct a Variables2d instance. */
-    Variables2d(const RealVariable& x, const RealVariable& y);
-    /** @brief Return this coordinate variable. */
-    RealVariable x() const;
-    /** @brief Return this coordinate variable. */
-    RealVariable y() const;
-};
-
 /** @brief Axes2d: labelled figures, axes and drawing operations. */
 struct Axes2d {
     /** @brief Construct a Axes2d instance. */
@@ -164,23 +153,6 @@ inline LabelledFigure& operator<<(LabelledFigure& g, const Animated& animation) 
     g.properties().set_animated(animation);
     return g;
 }
-
-template<class S>
-class LabelledDrawableWrapper : public LabelledDrawable2dInterface {
-    LabelledSet<S> _lset;
-
-  public:
-    /** @brief Construct a LabelledDrawableWrapper instance. */
-    LabelledDrawableWrapper(LabelledSet<S> lset) : _lset(lset) {}
-    /** @brief Create a copy of the labelled drawable. */
-    LabelledDrawableWrapper<S>* labelled_clone() const override { return new LabelledDrawableWrapper<S>(*this); }
-    /** @brief Render the object in the selected coordinate system. */
-    Void draw(CanvasInterface& cnvs, const Variables2d& vars) const override {
-        Projection2d prj(this->_lset.euclidean_set().dimension(),
-                         this->_lset.space()[vars.x()], this->_lset.space()[vars.y()]);
-        Ariadne::draw(cnvs, prj, this->_lset.euclidean_set());
-    }
-};
 
 /** @brief Write or compare labelled objects. */
 template<class S>
