@@ -26,7 +26,9 @@
  *  @brief Test drawer behavior.
  */
 
+#include <limits>
 #include <sstream>
+#include <stdexcept>
 
 #include "drawing/drawer.hpp"
 #include "drawing/geometry_draw.hpp"
@@ -38,6 +40,24 @@
 #include "ariadne-testing.hpp"
 
 using namespace Ariadne;
+
+class BoundaryCanvas final : public NullCanvas {
+  public:
+    List<List<Point2d>> boundaries;
+
+    Void fill_boundary(const List<Point2d>& boundary) override {
+        boundaries.append(boundary);
+    }
+};
+
+class UnclippedDrawer final : public DrawerInterface {
+  public:
+    Void draw(CanvasInterface& canvas, const Projection2d& projection, const ValidatedConstrainedImageSet& set) const override {
+        BoxDrawer().draw(canvas, projection, set);
+    }
+
+    OutputStream& _write(OutputStream& os) const override { return os << "UnclippedDrawer()"; }
+};
 
 class TestDrawer : public Ariadne::Testing::ContextFixture {
   public:
@@ -76,10 +96,15 @@ class TestDrawer : public Ariadne::Testing::ContextFixture {
         ARIADNE_TESTING_EXPECT_EQUAL(diagonal.number_of_vertices(), 2u);
         for (const auto& point: diagonal.vertices())
             ARIADNE_TESTING_PROVE(point[0] + point[1] == Rational(1));
-        ARIADNE_TESTING_PROVE(clip_projected_polygon(square, {
-                                                                 {1.0, 1.0, -1.0}
-        })
-                                  .empty());
+        const auto empty = clip_projected_polygon(square, {
+                                                              {1.0, 1.0, -1.0},
+                                                              {1.0, 0.0,  1.0}
+        });
+        ARIADNE_TESTING_PROVE(empty.empty());
+        BoundaryCanvas empty_canvas;
+        draw_projected_polygon(empty_canvas, empty);
+        ARIADNE_TESTING_PROVE(empty_canvas.boundaries.empty());
+
         NullCanvas canvas;
         const ValidatedConstrainedImageSet set(ExactBoxType::unit_box(2));
         const Projection2d projection(2, 0, 1);
@@ -89,6 +114,86 @@ class TestDrawer : public Ariadne::Testing::ContextFixture {
         AffineDrawer(1u).draw(canvas, projection, set, {
                                                            {1.0, 1.0, 1.0}
         });
+    }
+
+    void test_invalid_clipping_inputs() {
+        const auto square = certified_support_polygon_2d({0.0, 1.0, 0.0, 1.0}, {});
+        const std::vector<CertifiedSupportHalfplane2d> finite_cut{
+            {1.0, 0.0, 1.0}
+        };
+        const std::vector<CertifiedSupportHalfplane2d> infinite_cut{
+            {1.0, 0.0, std::numeric_limits<double>::infinity()}
+        };
+
+        ARIADNE_TESTING_EXPECT_THROWS(std::invalid_argument, (void)clip_projected_polygon(Polytope(3u), finite_cut));
+        ARIADNE_TESTING_EXPECT_THROWS(std::invalid_argument, (void)clip_projected_polygon(square, infinite_cut));
+    }
+
+    void test_box_projection_edge_cases() {
+        const Projection2d projection(2u, 0u, 1u);
+        const std::vector<CertifiedSupportHalfplane2d> cuts{
+            {1.0, 0.0, 0.0}
+        };
+        const BoxDrawer drawer;
+        const ValidatedConstrainedImageSet square(ExactBoxType::unit_box(2u));
+        const List<Point2d> expected{
+            {-1.0, -1.0},
+            { 1.0, -1.0},
+            { 1.0,  1.0},
+            {-1.0,  1.0}
+        };
+
+        BoundaryCanvas no_cuts;
+        drawer.draw(no_cuts, projection, square, {});
+        ARIADNE_TESTING_REQUIRE(no_cuts.boundaries.size() == 1u);
+        ARIADNE_TESTING_EXPECT_EQUAL(no_cuts.boundaries[0], expected);
+
+        for (SizeType axis: {0u, 1u}) {
+            ExactBoxType empty_domain = ExactBoxType::unit_box(2u);
+            empty_domain[axis] = ExactIntervalType(1.0_x, 0.0_x);
+            ARIADNE_TESTING_PROVE(empty_domain.is_empty());
+            const ValidatedConstrainedImageSet empty(empty_domain);
+            BoundaryCanvas ordinary, clipped;
+            drawer.draw(ordinary, projection, empty);
+            drawer.draw(clipped, projection, empty, cuts);
+            ARIADNE_TESTING_PROVE(ordinary.boundaries.empty());
+            ARIADNE_TESTING_PROVE(clipped.boundaries.empty());
+        }
+
+        ExactBoxType unbounded_domain = ExactBoxType::unit_box(2u);
+        unbounded_domain[0] = ExactIntervalType(FloatDP(0, dp), FloatDP::inf(dp));
+        const ValidatedConstrainedImageSet unbounded(unbounded_domain);
+        BoundaryCanvas ordinary, clipped;
+        drawer.draw(ordinary, projection, unbounded);
+        drawer.draw(clipped, projection, unbounded, cuts);
+        ARIADNE_TESTING_REQUIRE(ordinary.boundaries.size() == 1u);
+        ARIADNE_TESTING_REQUIRE(ordinary.boundaries[0].size() == 4u);
+        ARIADNE_TESTING_EXPECT_EQUAL(ordinary.boundaries[0][1].x, std::numeric_limits<double>::infinity());
+        ARIADNE_TESTING_EXPECT_EQUAL(clipped.boundaries, ordinary.boundaries);
+    }
+
+    void test_drawer_optional_cuts() {
+        const Drawer drawer = UnclippedDrawer();
+        const Projection2d projection(2u, 0u, 1u);
+        const ValidatedConstrainedImageSet square(ExactBoxType::unit_box(2u));
+        const std::vector<CertifiedSupportHalfplane2d> cuts{
+            {1.0, 0.0, -2.0}
+        };
+        const List<Point2d> expected{
+            {-1.0, -1.0},
+            { 1.0, -1.0},
+            { 1.0,  1.0},
+            {-1.0,  1.0}
+        };
+
+        BoundaryCanvas custom;
+        drawer.draw(custom, projection, square, cuts);
+        ARIADNE_TESTING_REQUIRE(custom.boundaries.size() == 1u);
+        ARIADNE_TESTING_EXPECT_EQUAL(custom.boundaries[0], expected);
+
+        BoundaryCanvas affine;
+        AffineDrawer(0u).draw(affine, projection, square, cuts);
+        ARIADNE_TESTING_PROVE(affine.boundaries.empty());
     }
 
     void test_drawer() {
@@ -115,5 +220,8 @@ int main(int argc, char** argv) {
     ARIADNE_TESTING_ADD_TEST(TestDrawer, test_drawer);
     ARIADNE_TESTING_ADD_TEST(TestDrawer, test_concrete_drawers);
     ARIADNE_TESTING_ADD_TEST(TestDrawer, test_certified_projection_clipping);
+    ARIADNE_TESTING_ADD_TEST(TestDrawer, test_invalid_clipping_inputs);
+    ARIADNE_TESTING_ADD_TEST(TestDrawer, test_box_projection_edge_cases);
+    ARIADNE_TESTING_ADD_TEST(TestDrawer, test_drawer_optional_cuts);
     return Ariadne::Testing::run_logging_suite(ariadne_test_suite, argc, argv);
 }

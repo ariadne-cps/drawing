@@ -403,6 +403,23 @@ class TestAffineSetDiagnostics : public Ariadne::Testing::ContextFixture {
         ARIADNE_TESTING_PROVE(log.find("projection=") != std::string::npos);
         ARIADNE_TESTING_PROVE(log.find("boundary=") != std::string::npos);
     }
+
+    Void test_verbose_infeasible_affine_set_draw() {
+        const ExactBoxType domain = ExactBoxType::unit_box(2u);
+        const auto variables = Affine<FloatDPBounds>::variables(2u, dp);
+        ValidatedAffineConstrainedImageSet empty_set(domain, {variables[0], variables[1]});
+        empty_set.new_parameter_constraint(2.0_x <= variables[0]);
+
+        AffineBoundaryCanvas canvas;
+        std::string log;
+        {
+            ScopedVerboseAffineLogCapture capture;
+            draw(canvas, Projection2d(2u, 0u, 1u), empty_set);
+            log = capture.str();
+        }
+        ARIADNE_TESTING_EXPECT_EQUAL(canvas.boundaries, 0u);
+        ARIADNE_TESTING_PROVE(log.find("empty: inconsistent affine guard") != std::string::npos);
+    }
 };
 
 int main(int argc, char** argv) {
@@ -410,5 +427,6 @@ int main(int argc, char** argv) {
     ARIADNE_TESTING_ADD_TEST(TestAffineSetDraw, test_draw);
     ARIADNE_TESTING_ADD_TEST(TestAffineSetDiagnostics, test_infeasible_affine_set_draw);
     ARIADNE_TESTING_ADD_TEST(TestAffineSetDiagnostics, test_verbose_affine_set_draw);
+    ARIADNE_TESTING_ADD_TEST(TestAffineSetDiagnostics, test_verbose_infeasible_affine_set_draw);
     return Ariadne::Testing::run_logging_suite(ariadne_test_suite, argc, argv);
 }

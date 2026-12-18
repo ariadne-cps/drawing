@@ -28,6 +28,7 @@
 
 #include "drawing/drawer.hpp"
 
+#include <array>
 #include <cmath>
 
 #include "drawing/box_draw.hpp"
@@ -65,7 +66,13 @@ Void BoxDrawer::draw(CanvasInterface& cnvs, const Projection2d& proj, const Vali
         this->draw(cnvs, proj, set);
         return;
     }
-    const auto box = UpperBoxType(apply(set.function(), set.domain()));
+
+    const auto box = apply(set.function(), set.domain());
+    // An empty interval may have infinite endpoints in reverse order.
+    if (definitely(box.is_empty())) {
+        return;
+    }
+
     const auto& x = box[proj.x_coordinate()];
     const auto& y = box[proj.y_coordinate()];
     const std::array<double, 4> bounds{x.lower_bound().raw().get_d(), x.upper_bound().raw().get_d(),
@@ -76,8 +83,6 @@ Void BoxDrawer::draw(CanvasInterface& cnvs, const Projection2d& proj, const Vali
             return;
         }
     }
-    if (bounds[0] > bounds[1] || bounds[2] > bounds[3])
-        return;
     draw_projected_polygon(cnvs, certified_support_polygon_2d(bounds, cuts));
 }
 
@@ -87,7 +92,10 @@ Void AffineDrawer::draw(CanvasInterface& cnvs, const Projection2d& proj, const V
 }
 
 Void box_draw(CanvasInterface& cnvs, const Projection2d& proj, const ValidatedConstrainedImageSet& set) {
-    Ariadne::draw(cnvs, proj, cast_exact_box(apply(set.function(), set.domain())));
+    const auto box = apply(set.function(), set.domain());
+    if (!definitely(box.is_empty())) {
+        Ariadne::draw(cnvs, proj, cast_exact_box(box));
+    }
 }
 
 Void affine_draw(CanvasInterface& cnvs, const Projection2d& proj, const ValidatedConstrainedImageSet& set, Nat splittings_remaining,
